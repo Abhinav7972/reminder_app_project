@@ -10,6 +10,7 @@
 
 //selections of tags 
 let addNote = document.querySelector("#add-note"); //seletion of + icon
+let deletenote = document.querySelector("#delete-note"); //selection of delete icon
 let form_container = document.querySelector(".form-container"); //selection of form container
 let close_form = document.querySelector(".closeForm");
 
@@ -82,7 +83,17 @@ close_form.addEventListener("click",function (){
     form_container.style.display = "none";
 })
 
-
+deletenote.addEventListener('click', () => {
+    let tasks = JSON.parse(localStorage.getItem('Task'));
+    if (tasks && tasks.length > 0) {
+        tasks.pop();
+        localStorage.setItem('Task', JSON.stringify(tasks));
+        showcards();
+    } else {
+        stack.innerHTML = "";
+        updateStack();
+    }
+})
 
 
 form.addEventListener('submit', (e) => {
@@ -141,13 +152,15 @@ form.addEventListener('submit', (e) => {
 
     form.reset();
     form_container.style.display = "none";
+    showcards();
 });
 
 
 
-function showcards(task)
+function showcards()
 {
     let allTasks = JSON.parse(localStorage.getItem("Task"));
+    stack.innerHTML = "";
     
     allTasks.forEach(function (task) {
         const stack = document.querySelector(".stack");
@@ -278,6 +291,7 @@ card.appendChild(buttons);
 
 stack.appendChild(card);
     });
+    updateStack();
 }
 
 
@@ -288,22 +302,22 @@ showcards();
 function updateStack() { 
     const cards = document.querySelectorAll(".stack .card"); //selecting card
     
-    // cards.forEach((card, index) => {
-    //     card.style.zIndex = 3 - index; //setting z-index based on position
-    //     card.style.transform = `translateY(${index * 10}px) scale(${1 - index * 0.02})`; //transform
-    //     card.style.opacity = `${1 - index * 0.02}`; //opacity
-    // });
-
-    cards.forEach((card, i) => {
-        if (i < 3) {
-            card.style.display = "flex";
-            card.style.zIndex = 3 - i;
-            card.style.transform = `translateY(${i * 10}px) scale(${1 - i * 0.02})`;
-            card.style.opacity = `${1 - i * 0.2}`;
-        } else {
-            card.style.display = "none";
-        }
+    cards.forEach((card, index) => {
+        card.style.zIndex = cards.length - index; //setting z-index based on position
+        card.style.transform = `translateY(${index * 10}px) scale(${1 - index * 0.02})`; //transform
+        card.style.opacity = `${1 - index * 0.02}`; //opacity
     });
+
+    // cards.forEach((card, i) => {
+    //     if (i <=card) {
+    //         card.style.display = "flex";
+    //         card.style.zIndex = 3 - i;
+    //         card.style.transform = `translateY(${i * 10}px) scale(${1 - i * 0.02})`;
+    //         card.style.opacity = `${1 - i * 0.2}`;
+    //     } else {
+    //         card.style.display = "none";
+    //     }
+    // });
 
 }
 
@@ -314,7 +328,7 @@ upbtn.addEventListener("click", function () {
     let lastChild = stack.lastElementChild;
     if (lastChild) {
         stack.insertBefore(lastChild, stack.firstElementChild);
-        //update
+        updateStack();
     }
 
     
@@ -326,7 +340,7 @@ let firstChild = stack.firstElementChild;
     if (firstChild)
     {
         stack.appendChild(firstChild);
-        //update
+        updateStack();
     
      }
 
